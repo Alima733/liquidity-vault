@@ -661,3 +661,37 @@ tokens_out = shares_amount × total_tokens / total_shares
 - **Что такое CPI и зачем он нужен?** Это вызов одной программы из другой. Vault сам токены не двигает, а просит Token Program. Так любая программа может пользоваться другими программами и не писать всё с нуля.
 - **Когда подписывает пользователь, а когда программа?** Пользователь подписывает, когда двигаются его собственные токены (сжигание shares). Программа подписывает от имени PDA, когда двигаются токены vault (вывод).
 - **Почему администратор не может забрать токены своей подписью?**
+
+
+---
+
+## Неделя 11. AMM и концентрированная ликвидность
+
+### Адреса в devnet
+
+| Что | Адрес |
+|---|---|
+| TOKEN_A | [8AeLJdc3eJQAUzmpuuRxSrU7dY4m2egdSSyRBLYqQC6t](https://explorer.solana.com/address/8AeLJdc3eJQAUzmpuuRxSrU7dY4m2egdSSyRBLYqQC6t?cluster=devnet) |
+| TOKEN_B | [GjeNmgKTrXgW6hPr1kVF2a3zweiYJ5FWJox7MANBjXym](https://explorer.solana.com/address/GjeNmgKTrXgW6hPr1kVF2a3zweiYJ5FWJox7MANBjXym?cluster=devnet) |
+| CLMM-пул | [DT695zVBWUkuSRQUV5heKiZpKApMiWY3t5uLVihMVFb4](https://explorer.solana.com/address/DT695zVBWUkuSRQUV5heKiZpKApMiWY3t5uLVihMVFb4?cluster=devnet) |
+| Конфиг пула (tickSpacing 60, комиссия 0.25%) | [CD4aJtX11cqTCAc83nxSPkkh5JW2yjD6uwHeovjqQ1qu](https://explorer.solana.com/address/CD4aJtX11cqTCAc83nxSPkkh5JW2yjD6uwHeovjqQ1qu?cluster=devnet) |
+| Позиция (personalPosition) | [HizYKBJSmwdjnEmufELxWLgqHXpTGxLHbrbYe1gr5Nea](https://explorer.solana.com/address/HizYKBJSmwdjnEmufELxWLgqHXpTGxLHbrbYe1gr5Nea?cluster=devnet) |
+| NFT позиции | [DXpCWoYQYjx6da6SB8wBs8jCunkx7retB3fbpEPbYTc8](https://explorer.solana.com/address/DXpCWoYQYjx6da6SB8wBs8jCunkx7retB3fbpEPbYTc8?cluster=devnet) |
+
+Транзакции: [создание пула](https://explorer.solana.com/tx/28kJU7fxSDdiCghhP1YLKkENUpnGBCQa4r2qkVgqBJDgVWDAWyedFcY5PGrc5WBwktp4mhDA2P2byYtPwRgskVDh?cluster=devnet), [открытие позиции](https://explorer.solana.com/tx/362hMJAXuqzT13dkgZ8iwwX8Y29gpes225MFfz48MnGRv5Yu1gqzPBAkjh62zFgS5FiEEpgXapmY2vWAWpnfgQ5D?cluster=devnet)
+
+### Параметры
+
+- Текущая цена пула: 1 (1 TOKEN_A = 1 TOKEN_B).
+- Выбранный диапазон: 0.8 – 1.25 (тики -2280 – 2280).
+- Вложено со стороны TOKEN_A: 5000.
+
+### Почему такой диапазон
+
+Диапазон примерно ±20–25% вокруг цены 1. Он не слишком узкий, поэтому цена не выйдет из него после первых же сделок и позиция не перестанет зарабатывать. И не слишком широкий, поэтому ликвидность работает возле текущей цены, а не простаивает на далёких ценах. Так в пуле появляется глубина для обменов на неделе 12.
+
+### Ответы на вопросы
+
+- **Чем концентрированная ликвидность отличается от простого пула?** В простом пуле ликвидность размазана по всем ценам от 0 до бесконечности, и большая часть денег лежит без дела. В CLMM провайдер сам выбирает ценовой диапазон, и деньги работают только в нём, поэтому комиссий на ту же сумму получается больше.
+- **Что происходит с позицией, когда цена выходит за диапазон?** Она перестаёт участвовать в обменах и не зарабатывает комиссий. Вся ликвидность превращается в один токен: если цена ушла выше диапазона, то во второй токен пары (token_1), если ниже, то в первый (token_0). Позиция ждёт, пока цена вернётся или провайдер её переставит.
+- **Почему узкий диапазон зарабатывает больше, но требует больше внимания?** Та же сумма сосредоточена на меньшем числе цен, и на каждый обмен приходится бо́льшая её доля. Но цена чаще выходит из узкого диапазона, и позицию приходится переставлять.
