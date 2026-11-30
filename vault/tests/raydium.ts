@@ -453,14 +453,26 @@ describe("simple_vault + Raydium CLMM (недели 12–13)", () => {
 
   it("swap: min_amount_out выше реального выхода — откат", async () => {
     // 10 A по цене ~1 дают чуть меньше 10 B (комиссия 0.25%) — просим ровно 10 B
+    {
+      // Для README: отправляем такой же обмен без предварительной проверки (skipPreflight),
+      // чтобы отклонённая транзакция попала в блок и у неё появилась ссылка в Explorer
+      const builder = await vaultSwap(vault, new BN(10 * UNIT), new BN(10 * UNIT), true);
+      const tx = await builder.transaction();
+      const failSig = await connection.sendTransaction(tx, [admin], { skipPreflight: true });
+      await connection.confirmTransaction(failSig, "confirmed");
+      console.log("  Отклонённый swap:", `https://explorer.solana.com/tx/${failSig}?cluster=devnet`);
+    }
     await expectError(async () => (await vaultSwap(vault, new BN(10 * UNIT), new BN(10 * UNIT), true)).rpc(), "TooLittleOutputReceived");
     assert.equal(await balance(vault.accA), BigInt(1000 * UNIT));
     assert.isFalse((await fetchVault(vault.state)).inMarket);
   });
 
   it("swap: vault меняет 300 A → B через пул", async () => {
+    const priceBefore = (await poolInfo()).poolInfo.price;
     const { res } = await quote(tokenA, new BN(300 * UNIT));
-    await (await vaultSwap(vault, new BN(300 * UNIT), res.minAmountOut.amount.raw, true)).rpc();
+    const sig = await (await vaultSwap(vault, new BN(300 * UNIT), res.minAmountOut.amount.raw, true)).rpc();
+    console.log("  Swap:", `https://explorer.solana.com/tx/${sig}?cluster=devnet`);
+    console.log("  Цена пула до:", priceBefore, "после:", (await poolInfo()).poolInfo.price);
 
     assert.equal(await balance(vault.accA), BigInt(700 * UNIT));
     const b = await balance(vault.accB);
