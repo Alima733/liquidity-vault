@@ -1,4 +1,3 @@
-[README.md](https://github.com/user-attachments/files/35593390/README.md)
 # Simple Vault — практика Anchor
 
 > **Работа по неделям 8–16:** подробное руководство с установкой, GitHub и всеми шагами — [`docs/STEP_BY_STEP.md`](docs/STEP_BY_STEP.md); тексты для README и ответы на вопросы — [`docs/WEEKS.md`](docs/WEEKS.md).
