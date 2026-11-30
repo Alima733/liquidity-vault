@@ -2,13 +2,13 @@
 anchor_version = "0.31.1"
 
 [features]
-seeds = false
+resolution = true
 skip-lint = false
 
-[programs.localnet]
-simple_vault = "EbojNUfh9Jk6dyZaaQAJWofbdnkvdxfQbeAPq6iWoHAu"
-
 [programs.devnet]
+simple_vault = "HgvrcJ4c5SmTwQSFZQYqq97Tb1VxCMDiJ3UVG2Sae7Ax"
+
+[programs.localnet]
 simple_vault = "EbojNUfh9Jk6dyZaaQAJWofbdnkvdxfQbeAPq6iWoHAu"
 
 [registry]
