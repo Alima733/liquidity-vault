@@ -578,3 +578,32 @@ vault-simple/
 10. *(нед. 14)* Показать на сайте историю своих депозитов и выводов (подсказка: `connection.getSignaturesForAddress` для карточки).
 11. *(нед. 14)* Добавить на сайт панель админа: кнопка `sync_vault`, видна только кошельку админа.
 12. *(нед. 14)* Обновлять данные сразу при изменении vault через `connection.onAccountChange`, а не раз в 20 секунд.
+
+---
+
+## Неделя 8. Каркас vault (devnet)
+
+Программа `simple_vault`: [HgvrcJ4c5SmTwQSFZQYqq97Tb1VxCMDiJ3UVG2Sae7Ax](https://explorer.solana.com/address/HgvrcJ4c5SmTwQSFZQYqq97Tb1VxCMDiJ3UVG2Sae7Ax?cluster=devnet)
+
+### Схема аккаунтов
+
+| Аккаунт | Seeds | Кто владеет | Что хранит | Explorer |
+|---|---|---|---|---|
+| `vault_state` | `["vault", token_mint]` | программа `simple_vault` | admin, токен, share-токен, total_tokens, total_shares, bump | [9x5XRy…](https://explorer.solana.com/address/9x5XRybasiNmZshRTNc3eLhNnY8Ho6v2YXwddYWAmBtD?cluster=devnet) |
+| `vault_token_account` | `["vault_tokens", token_mint]` | Token Program; authority = `vault_state` | сами токены в vault | [9o9uGJ…](https://explorer.solana.com/address/9o9uGJv18AfKHKpczFM4X641qkXLAfYdnMDV9swzeTm8?cluster=devnet) |
+| `share_mint` | `["share_mint", token_mint]` | Token Program; mint authority = `vault_state` | выпуск share-токенов (квитанций) | [8jXh1Q…](https://explorer.solana.com/address/8jXh1QQkbKetB2i1sShEnRUwDkfthZ6yc3DcX3f846zF?cluster=devnet) |
+| `user_card` | `["user_card", vault_state, user]` | программа `simple_vault` | сколько внёс пользователь и сколько у него shares | [HwWuMv…](https://explorer.solana.com/address/HwWuMvBcvZk6VmBC2jy3F5kWM8TN1wEiWiQeVYPLuiF9?cluster=devnet) |
+
+Токен vault (TOKEN_A): [54QjzmyhVUN4J2ZGa8Q3Saa3AbwtWG883HYzGmct7cTZ](https://explorer.solana.com/address/54QjzmyhVUN4J2ZGa8Q3Saa3AbwtWG883HYzGmct7cTZ?cluster=devnet)
+
+Создание карточки пользователя: [транзакция](https://explorer.solana.com/tx/Daznf3fHYYWcUDSEGaNoU8ZyAxf9gFDmtRcv5RK7BbVaJ2tAo1FEns9m6uKvTVMQhoUoxYkag6eya1phK4RjGGP?cluster=devnet)
+
+### Ответы на вопросы
+
+- **Почему share-токен выпускает программа, а не администратор?** Mint authority у share-токена это PDA vault'а. Если бы им владел администратор, он мог бы напечатать себе share-токены и забрать чужие деньги. Теперь выпускать share-токены может только код программы, и только при депозите.
+- **Что такое PDA и почему у неё нет приватного ключа?** PDA это адрес, который вычисляется из seeds и id программы и выбирается вне эллиптической кривой ed25519. Для такого адреса пары «приватный–публичный ключ» не существует, поэтому подписать за него может только программа.
+- **Как найти карточку конкретного пользователя?** Её адрес считается по формуле `findProgramAddress(["user_card", vault_state, user])`, поэтому список пользователей хранить не нужно.
+
+### Тесты
+
+`tests/vault.ts` на devnet: 12 passing (создание vault, карточка, повторная карточка, депозит, вывод и ошибочные случаи).
